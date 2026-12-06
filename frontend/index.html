@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Campanio – Your College Network</title>
+  </head>
+  <body>
+    <div id="auth"></div>
+    <div id="app" hidden>
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">C</div>
+          <span>Campanio</span>
+        </div>
+        <div class="row">
+          <button type="button" class="b s sm-btn" data-a="theme" aria-label="Toggle theme" id="themeBtn">🌓</button>
+          <button type="button" class="b s sm-btn" data-a="notifDrop" aria-label="Notifications" id="notifBell">🔔</button>
+          <span id="who" class="sm mut"></span>
+          <button type="button" class="b s" data-a="out">Log out</button>
+        </div>
+      </header>
+      <div id="notifDropdown" class="notif-drop" hidden role="region" aria-label="Recent notifications"></div>
+      <div class="shell">
+        <nav id="nav" aria-label="Primary navigation"></nav>
+        <main id="view" tabindex="-1"></main>
+      </div>
+    </div>
+    <div id="modal" role="dialog" aria-modal="true" aria-hidden="true">
+      <div id="mb"></div>
+    </div>
+    <div id="toasts" class="toasts" aria-live="polite" aria-atomic="true"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+Flask>=3.0,<4.0
+pymongo>=4.6,<5.0
+mongomock>=4.1,<5.0
+pydantic>=2.6,<3.0
+argon2-cffi>=23.1,<26.0
+python-dotenv>=1.0,<2.0
+gunicorn>=22.0,<24.0
+pytest>=8.0,<9.0

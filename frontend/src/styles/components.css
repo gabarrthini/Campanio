@@ -1,0 +1,269 @@
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: var(--sp-4);
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+.hero {
+  background: linear-gradient(115deg, var(--pale), var(--card));
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: var(--sp-5);
+  margin-bottom: 14px;
+}
+
+.hero h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+}
+
+.grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  margin: 4px 0 8px;
+}
+
+textarea {
+  min-height: 68px;
+}
+
+input[type='checkbox'],
+input[type='range'] {
+  width: auto;
+  min-height: auto;
+  margin: 0 5px 0 0;
+}
+
+input[type='range'] {
+  width: 100%;
+}
+
+.b {
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--p);
+  color: var(--bg);
+  font-weight: 700;
+  min-height: 40px;
+  padding: 8px 14px;
+  transition: background var(--t-fast), opacity var(--t-fast), transform var(--t-fast);
+}
+
+.b:hover:not(:disabled) {
+  background: var(--p-hover);
+}
+
+.b:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.b.s {
+  background: var(--pale);
+  color: var(--p);
+}
+
+.b.s:hover:not(:disabled) {
+  opacity: 0.9;
+  background: var(--pale);
+}
+
+.b.d {
+  background: none;
+  color: var(--red);
+  padding: 6px 10px;
+  font-weight: 600;
+  font-size: 12.5px;
+  min-height: 36px;
+}
+
+.b.sm-btn {
+  min-height: 36px;
+  padding: 6px 10px;
+}
+
+.b:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tag {
+  display: inline-block;
+  background: var(--pale);
+  color: var(--p);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 2px 3px 2px 0;
+}
+
+.tag.g {
+  color: var(--grn);
+}
+
+.tag.r {
+  color: var(--red);
+}
+
+.av {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--pale);
+  color: var(--p);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  flex: none;
+}
+
+.msg {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+
+.chip {
+  border: 1px solid #3a3a52;
+  background: #1a1a24;
+  color: #e8e8f4;
+  border-radius: 999px;
+  min-height: 38px;
+  padding: 6px 12px;
+  margin: 3px 4px 3px 0;
+  font-size: 13px;
+}
+
+.chip.on {
+  background: #7b6ff5;
+  border-color: #7b6ff5;
+  color: #fff;
+  font-weight: 700;
+}
+
+.steps {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.steps i {
+  flex: 1;
+  height: 4px;
+  border-radius: 9px;
+  background: #2e2e40;
+}
+
+.steps i.on {
+  background: #7b6ff5;
+}
+
+.pbar {
+  height: 6px;
+  border-radius: 9px;
+  background: #2e2e40;
+  margin: 6px 0;
+}
+
+.pbar b {
+  display: block;
+  height: 6px;
+  border-radius: 9px;
+}
+
+#modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 30;
+}
+
+#modal.on {
+  display: flex;
+}
+
+#mb {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 20px;
+  max-width: 520px;
+  width: 100%;
+  max-height: 85vh;
+  overflow: auto;
+  box-shadow: var(--shadow);
+}
+
+.toasts {
+  position: fixed;
+  bottom: 72px;
+  right: 16px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 340px;
+}
+
+.toast {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--p);
+  border-radius: var(--r-sm);
+  padding: 10px 14px;
+  box-shadow: var(--shadow);
+  font-size: 13.5px;
+}
+
+.toast.err {
+  border-left-color: var(--red);
+  color: var(--ink);
+}
+
+.toast.ok {
+  border-left-color: var(--grn);
+}
+
+.skel {
+  height: 18px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--line) 25%, var(--pale) 50%, var(--line) 75%);
+  background-size: 200% 100%;
+  animation: skel 1.2s infinite;
+  margin-bottom: 10px;
+}
+
+@keyframes skel {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+video {
+  width: 100%;
+  border-radius: 12px;
+  background: #000;
+}
+
+@media (max-width: 859px) {
+  .b {
+    min-height: 44px;
+  }
+}

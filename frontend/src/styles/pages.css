@@ -1,0 +1,233 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 4%;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 15;
+}
+
+.brand {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--p);
+  color: var(--bg);
+  display: grid;
+  place-items: center;
+}
+
+.shell {
+  display: block;
+}
+
+#nav {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 8px 10px;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 15;
+}
+
+#nav button {
+  border: 0;
+  background: none;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: var(--mut);
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+#nav button.on {
+  background: var(--pale);
+  color: var(--p);
+}
+
+main#view {
+  max-width: 1020px;
+  margin: 18px auto;
+  padding: 0 4% 84px;
+}
+
+@media (min-width: 860px) {
+  .shell {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    max-width: 1260px;
+    margin: 0 auto;
+    gap: 18px;
+    padding: 18px 4% 40px;
+  }
+
+  #nav {
+    position: sticky;
+    top: 72px;
+    align-self: start;
+    flex-direction: column;
+    border-top: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 10px;
+    overflow: visible;
+  }
+
+  #nav button {
+    text-align: left;
+    border-radius: var(--r-sm);
+    width: 100%;
+  }
+
+  main#view {
+    margin: 0;
+    padding: 0;
+    max-width: none;
+  }
+}
+
+/* Auth & Landing */
+#auth {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(circle at 20% 0, #241f5e, #000 60%);
+  color: #fff;
+}
+
+#auth[hidden] {
+  display: none;
+}
+
+#auth .card {
+  width: 100%;
+  max-width: 440px;
+  background: #0b0b10;
+  border: 1px solid #2e2e40;
+  color: #fff;
+  padding: 26px;
+}
+
+#auth input,
+#auth select {
+  background: #1a1a24;
+  color: #fff;
+  border: 1px solid #3a3a52;
+}
+
+#auth input::placeholder {
+  color: #8a8fa6;
+}
+
+#auth input:focus,
+#auth select:focus {
+  border-color: #9a90ff;
+  outline: 0;
+}
+
+#auth label,
+#auth .mut {
+  color: #b9bdd0;
+}
+
+#auth a {
+  color: #b9b2ff;
+}
+
+#auth .b,
+#auth .logo {
+  background: #7b6ff5;
+  color: #fff;
+}
+
+#auth .b.s {
+  background: #26263a;
+  color: #d8d8f0;
+}
+
+#auth .err {
+  color: #ff8a96;
+}
+
+/* Notification Dropdown */
+.notif-drop {
+  position: fixed;
+  top: 58px;
+  right: 4%;
+  width: min(360px, 92vw);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow);
+  padding: 12px;
+  z-index: 25;
+  max-height: 70vh;
+  overflow: auto;
+}
+
+/* Messaging Bubbles */
+.thread {
+  max-height: 380px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.bubble {
+  max-width: 78%;
+  padding: 9px 13px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  align-self: flex-start;
+}
+
+.bubble.mine {
+  background: var(--pale);
+  border-color: transparent;
+  align-self: flex-end;
+}
+
+/* Admin tables */
+.tbl-wrap {
+  overflow-x: auto;
+}
+
+table.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+table.tbl th,
+table.tbl td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+table.tbl th {
+  color: var(--mut);
+  font-weight: 600;
+}
