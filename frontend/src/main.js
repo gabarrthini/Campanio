@@ -56,7 +56,7 @@ function renderNav() {
     ['teach', 'Teach Me'],
     ['subs', 'Subscriptions'],
     ['me', 'My Profile'],
-    ['notifs', '🔔 Notifications' + (unread ? ` (${unread})` : '')],
+    ['notifs', ' Notifications' + (unread ? ` (${unread})` : '')],
     ['set', 'Settings'],
   ];
   if (adm()) T.push(['admin', 'Admin' + (store.adminPending ? ` (${store.adminPending})` : '')]);
