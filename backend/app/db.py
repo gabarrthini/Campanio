@@ -47,71 +47,86 @@ def next_id(db, name: str) -> int:
     return int(doc["seq"])
 
 
+def _ensure_id_index(db, coll_name: str) -> None:
+    """Backfill any missing/null integer id fields before creating a unique id index."""
+    coll = db[coll_name]
+    missing = list(coll.find({"$or": [{"id": None}, {"id": {"$exists": False}}]}, {"_id": 1}))
+    if missing:
+        top = coll.find_one({"id": {"$type": "number"}}, {"id": 1}, sort=[("id", DESCENDING)])
+        max_id = int(top["id"]) if top else 0
+        counter = db.counters.find_one({"_id": coll_name})
+        if not counter or int(counter.get("seq", 0)) < max_id:
+            db.counters.update_one({"_id": coll_name}, {"$set": {"seq": max_id}}, upsert=True)
+        for doc in missing:
+            coll.update_one({"_id": doc["_id"]}, {"$set": {"id": next_id(db, coll_name)}})
+    coll.create_index([("id", ASCENDING)], unique=True)
+
+
 def ensure_indexes(db) -> None:
-    db.users.create_index([("id", ASCENDING)], unique=True)
+    _ensure_id_index(db, "users")
     db.users.create_index([("username", ASCENDING)], unique=True)
     db.users.create_index([("dept", ASCENDING)])
     db.users.create_index([("year", ASCENDING)])
     db.users.create_index([("role", ASCENDING)])
 
-    db.connections.create_index([("id", ASCENDING)], unique=True)
+    _ensure_id_index(db, "connections")
     db.connections.create_index([("user_a", ASCENDING), ("user_b", ASCENDING)], unique=True)
     db.connections.create_index([("status", ASCENDING)])
 
     db.blocks.create_index([("blocker_id", ASCENDING), ("blocked_id", ASCENDING)], unique=True)
     db.blocks.create_index([("blocked_id", ASCENDING)])
 
-    db.messages.create_index([("id", ASCENDING)], unique=True)
+    _ensure_id_index(db, "messages")
     db.messages.create_index([("sender_id", ASCENDING), ("recipient_id", ASCENDING), ("created_at", ASCENDING)])
     db.messages.create_index([("recipient_id", ASCENDING), ("read", ASCENDING)])
 
-    db.ratings.create_index([("id", ASCENDING)], unique=True)
+    _ensure_id_index(db, "ratings")
     db.ratings.create_index([("rater_id", ASCENDING), ("ratee_id", ASCENDING), ("created_at", DESCENDING)])
     db.ratings.create_index([("ratee_id", ASCENDING), ("created_at", ASCENDING)])
 
-    db.groups.create_index([("id", ASCENDING)], unique=True)
+    _ensure_id_index(db, "groups")
     db.groups.create_index([("name", ASCENDING)], unique=True)
 
     db.group_members.create_index([("group_id", ASCENDING), ("user_id", ASCENDING)], unique=True)
     db.group_members.create_index([("user_id", ASCENDING)])
 
-    db.group_requests.create_index([("id", ASCENDING)], unique=True)
+    _ensure_id_index(db, "group_requests")
     db.group_requests.create_index([("status", ASCENDING)])
 
-    db.posts.create_index([("id", ASCENDING)], unique=True)
+    _ensure_id_index(db, "posts")
     db.posts.create_index([("kind", ASCENDING), ("parent_id", ASCENDING), ("created_at", DESCENDING)])
     db.posts.create_index([("author_id", ASCENDING), ("created_at", DESCENDING)])
 
-    db.goal_circles.create_index([("id", ASCENDING)], unique=True)
+    _ensure_id_index(db, "goal_circles")
 
     db.circle_members.create_index([("circle_id", ASCENDING), ("user_id", ASCENDING)], unique=True)
     db.circle_members.create_index([("user_id", ASCENDING)])
 
-    db.highlights.create_index([("id", ASCENDING)], unique=True)
+    _ensure_id_index(db, "highlights")
     db.highlights.create_index([("author_id", ASCENDING), ("created_at", DESCENDING)])
     db.highlights.create_index([("created_at", DESCENDING)])
 
-    db.subscription_plans.create_index([("id", ASCENDING)], unique=True)
+    _ensure_id_index(db, "subscription_plans")
     db.subscription_plans.create_index([("status", ASCENDING), ("id", DESCENDING)])
     db.subscription_plans.create_index([("author_id", ASCENDING)])
 
-    db.subscriptions.create_index([("id", ASCENDING)], unique=True)
+    _ensure_id_index(db, "subscriptions")
     db.subscriptions.create_index([("user_id", ASCENDING), ("plan_id", ASCENDING)], unique=True)
 
-    db.shared_content.create_index([("id", ASCENDING)], unique=True)
+    _ensure_id_index(db, "shared_content")
     db.shared_content.create_index([("status", ASCENDING), ("id", DESCENDING)])
     db.shared_content.create_index([("author_id", ASCENDING)])
 
-    db.reports.create_index([("id", ASCENDING)], unique=True)
+    _ensure_id_index(db, "reports")
     db.reports.create_index([("status", ASCENDING)])
 
-    db.notifications.create_index([("id", ASCENDING)], unique=True)
+    _ensure_id_index(db, "notifications")
     db.notifications.create_index([("user_id", ASCENDING), ("read", ASCENDING), ("created_at", DESCENDING)])
 
-    db.warnings.create_index([("id", ASCENDING)], unique=True)
+    _ensure_id_index(db, "warnings")
     db.warnings.create_index([("user_id", ASCENDING), ("created_at", DESCENDING)])
 
-    db.audit_log.create_index([("id", ASCENDING)], unique=True)
+    _ensure_id_index(db, "audit_log")
     db.audit_log.create_index([("at", DESCENDING), ("id", DESCENDING)])
 
     db.login_attempts.create_index([("key", ASCENDING)], unique=True)
