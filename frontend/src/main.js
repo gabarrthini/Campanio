@@ -56,19 +56,25 @@ function renderNav() {
   const me = store.me;
   if (!me) return;
   const unread = me.unread_notifications || 0;
-  const T = [
-    ['home', 'Home'],
-    ['people', 'People'],
-    ['groups', 'Groups'],
-    ['msgs', 'Messages'],
-    ['circles', 'Goal Circles'],
-    ['teach', 'Teach Me'],
-    ['subs', 'Subscriptions'],
-    ['me', 'My Profile'],
-    ['notifs', 'Notifications' + (unread ? ` (${unread})` : '')],
-    ['set', 'Settings'],
-  ];
-  if (adm()) T.push(['admin', 'Admin' + (store.adminPending ? ` (${store.adminPending})` : '')]);
+  const T = adm()
+    ? [
+        ['admin', 'Admin' + (store.adminPending ? ` (${store.adminPending})` : '')],
+        ['groups', 'Groups'],
+        ['notifs', 'Notifications' + (unread ? ` (${unread})` : '')],
+        ['set', 'Settings'],
+      ]
+    : [
+        ['home', 'Home'],
+        ['people', 'People'],
+        ['groups', 'Groups'],
+        ['msgs', 'Messages'],
+        ['circles', 'Goal Circles'],
+        ['teach', 'Teach Me'],
+        ['subs', 'Subscriptions'],
+        ['me', 'My Profile'],
+        ['notifs', 'Notifications' + (unread ? ` (${unread})` : '')],
+        ['set', 'Settings'],
+      ];
   $('nav').innerHTML =
     T.map(
       ([k, label]) =>
@@ -125,7 +131,10 @@ async function renderView() {
       // ignore
     }
   }
-  if (store.tab === 'admin' && !adm()) {
+  if (adm() && !['admin', 'groups', 'notifs', 'set'].includes(store.tab)) {
+    store.tab = 'admin';
+    location.hash = '#/admin';
+  } else if (store.tab === 'admin' && !adm()) {
     store.tab = 'home';
     location.hash = '#/home';
   }
@@ -175,7 +184,10 @@ function startPolling() {
     try {
       const n = await api.getNotifications({ limit: 1, offset: 0 });
       store.me.unread_notifications = n.unread || 0;
-      if (store.tab === 'admin' && !adm()) {
+      if (adm() && !['admin', 'groups', 'notifs', 'set'].includes(store.tab)) {
+    store.tab = 'admin';
+    location.hash = '#/admin';
+  } else if (store.tab === 'admin' && !adm()) {
     store.tab = 'home';
     location.hash = '#/home';
   }
