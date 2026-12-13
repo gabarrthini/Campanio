@@ -5,7 +5,7 @@ import './styles/pages.css';
 
 import { esc, toIntId } from './lib/escape.js';
 import { formatDate } from './lib/format.js';
-import { can, isAdmin, roleLabel } from './lib/rbac.js';
+import { isAdmin } from './lib/rbac.js';
 import { passwordChecks, passwordMeterHtml, unsafeHint } from './lib/safety.js';
 import { api, setUnauthorizedHandler } from './services/api.js';
 import { applyTheme, cycleTheme, store } from './state/store.js';
@@ -48,19 +48,25 @@ function renderNav() {
   const me = store.me;
   if (!me) return;
   const unread = me.unread_notifications || 0;
-  const T = [
-    ['home', 'Home'],
-    ['people', 'People'],
-    ['groups', 'Groups'],
-    ['msgs', 'Messages'],
-    ['circles', 'Goal Circles'],
-    ['teach', 'Teach Me'],
-    ['subs', 'Subscriptions'],
-    ['me', 'My Profile'],
-    ['notifs', ' Notifications' + (unread ? ` (${unread})` : '')],
-    ['set', 'Settings'],
-  ];
-  if (adm()) T.push(['admin', 'Admin' + (store.adminPending ? ` (${store.adminPending})` : '')]);
+  const T = adm()
+    ? [
+        ['admin', 'Admin' + (store.adminPending ? ` (${store.adminPending})` : '')],
+        ['groups', 'Groups'],
+        ['notifs', 'Notifications' + (unread ? ` (${unread})` : '')],
+        ['set', 'Settings'],
+      ]
+    : [
+        ['home', 'Home'],
+        ['people', 'People'],
+        ['groups', 'Groups'],
+        ['msgs', 'Messages'],
+        ['circles', 'Goal Circles'],
+        ['teach', 'Teach Me'],
+        ['subs', 'Subscriptions'],
+        ['me', 'My Profile'],
+        ['notifs', ' Notifications' + (unread ? ` (${unread})` : '')],
+        ['set', 'Settings'],
+      ];
   $('nav').innerHTML = T.map(
     ([k, label]) =>
       `<button type="button" class="${store.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${label}</button>`
@@ -103,7 +109,7 @@ function applyHashToStore() {
 async function renderView() {
   const me = store.me;
   if (!me) return;
-  $('who').textContent = me.name + (adm() ? ` (${roleLabel(me.role)})` : '');
+  $('who').textContent = me.name + (adm() ? ' (Admin)' : '');
   if (adm()) {
     try {
       const s = await api.adminSummary();
@@ -291,6 +297,11 @@ const actions = {
       store.me = res.user;
       $('auth').hidden = true;
       $('app').hidden = false;
+      if (adm()) {
+        location.hash = '#/admin';
+      } else if (location.hash === '#/admin') {
+        location.hash = '#/home';
+      }
       applyHashToStore();
       if (store.tab === '404') location.hash = '#/home';
       startPolling();
@@ -561,14 +572,13 @@ const actions = {
     return 1;
   },
   newg() {
-    const canCreate = can(store.me, 'decide_group_requests');
     openModal(
-      `<h2>${canCreate ? 'Create a group' : 'Register a group'}</h2>
+      `<h2>${adm() ? 'Create a group' : 'Register a group'}</h2>
       <input id="gn" maxlength="60" placeholder="Name">
       <input id="gd" maxlength="200" placeholder="Description">
       <div class="err" id="gerr" role="alert"></div>
-      ${canCreate ? '<label class="sm"><input type="checkbox" id="go">Official (only admins can post)</label>' : '<input id="gw" maxlength="200" placeholder="Why should this group exist?">'}
-      <button type="button" class="b" data-a="mkg">${canCreate ? 'Create' : 'Submit for approval'}</button>`
+      ${adm() ? '<label class="sm"><input type="checkbox" id="go">Official (only admins can post)</label>' : '<input id="gw" maxlength="200" placeholder="Why should this group exist?">'}
+      <button type="button" class="b" data-a="mkg">${adm() ? 'Create' : 'Submit for approval'}</button>`
     );
     return 1;
   },
@@ -576,7 +586,7 @@ const actions = {
     const n = $('gn').value.trim();
     const d = $('gd').value.trim();
     try {
-      if (can(store.me, 'decide_group_requests')) {
+      if (adm()) {
         const res = await api.createGroup({ name: n, description: d, official: $('go').checked });
         store.activeGroupId = res.id;
       } else {
@@ -983,6 +993,9 @@ async function init() {
     store.me = await api.getMe();
     $('auth').hidden = true;
     $('app').hidden = false;
+    if (adm() && (!location.hash || location.hash === '#/home')) {
+      location.hash = '#/admin';
+    }
     applyHashToStore();
     startPolling();
     await renderView();

@@ -6,7 +6,7 @@ from pymongo import ASCENDING, DESCENDING
 from ..db import naive_utc, next_id, utcnow
 from ..helpers import get_blocked_ids, get_connected_ids, pagination_params
 from ..schemas import CreateGroupSchema, GroupRequestSchema, PostBodySchema
-from ..security import display_name, has_permission, is_admin_role, sanitize_text, unsafe, write_audit_log
+from ..security import display_name, is_admin_role, sanitize_text, unsafe, write_audit_log
 
 bp = Blueprint("groups", __name__, url_prefix="/api")
 
@@ -40,7 +40,7 @@ def list_groups():
 def create_group():
     db = g.db
     me = g.current_user
-    if not has_permission(me.get("role"), "decide_group_requests"):
+    if not is_admin_role(me.get("role")):
         return jsonify({"error": "Admin privileges required."}), 403
     try:
         data = CreateGroupSchema.model_validate(request.get_json(silent=True) or {})
@@ -147,7 +147,7 @@ def create_group_post(group_id: int):
         return jsonify({"error": "Group not found."}), 404
 
     if grp.get("official"):
-        if not has_permission(me.get("role"), "manage_official_group"):
+        if not is_admin_role(me.get("role")):
             return jsonify({"error": "Only college authorities can post here."}), 403
     else:
         if not db.group_members.find_one({"group_id": group_id, "user_id": me_id}, {"_id": 1}):

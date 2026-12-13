@@ -1,4 +1,3 @@
-from functools import wraps
 from flask import Blueprint, g, jsonify, request
 from pydantic import ValidationError
 from pymongo import ASCENDING, DESCENDING
@@ -7,27 +6,9 @@ from ..db import next_id, utcnow
 from ..helpers import get_rating_summary, pagination_params
 from ..models import delete_group_cascade, delete_user_cascade
 from ..schemas import AdminDecisionSchema, AdminReportActionSchema, AdminWarnSchema
-from ..security import PERMISSIONS, is_admin_role, sanitize_text, write_audit_log
+from ..security import is_admin_role, sanitize_text, write_audit_log
 
 bp = Blueprint("admin", __name__, url_prefix="/api/admin")
-
-
-def require_permission(perm: str):
-    def decorator(fn):
-        @wraps(fn)
-        def wrapped(*a, **kw):
-            user = getattr(g, "current_user", None)
-            role = (user or {}).get("role", "")
-            if not is_admin_role(role):
-                return jsonify({"error": "Admin privileges required."}), 403
-            allowed = PERMISSIONS.get(role, set())
-            if "*" not in allowed and perm not in allowed:
-                return jsonify({"error": "Not allowed for your admin role."}), 403
-            return fn(*a, **kw)
-
-        return wrapped
-
-    return decorator
 
 
 @bp.before_request
@@ -64,7 +45,6 @@ def summary():
 
 
 @bp.get("/queue")
-@require_permission("view_queue")
 def queue():
     db = g.db
     plans = list(db.subscription_plans.find({"status": "pend"}).limit(50))
@@ -131,7 +111,6 @@ def queue():
 
 
 @bp.post("/plans/<int:plan_id>")
-@require_permission("decide_plans")
 def decide_plan(plan_id: int):
     db = g.db
     me = g.current_user
@@ -161,7 +140,6 @@ def decide_plan(plan_id: int):
 
 
 @bp.post("/content/<int:content_id>")
-@require_permission("decide_content")
 def decide_content(content_id: int):
     db = g.db
     me = g.current_user
@@ -191,7 +169,6 @@ def decide_content(content_id: int):
 
 
 @bp.post("/group-requests/<int:req_id>")
-@require_permission("decide_group_requests")
 def decide_group_request(req_id: int):
     db = g.db
     me = g.current_user
@@ -251,7 +228,6 @@ def decide_group_request(req_id: int):
 
 
 @bp.post("/reports/<int:rep_id>")
-@require_permission("handle_reports")
 def handle_report(rep_id: int):
     db = g.db
     me = g.current_user
@@ -288,16 +264,11 @@ def handle_report(rep_id: int):
 
 
 @bp.get("/users")
-@require_permission("owner_only")
 def list_users():
     db = g.db
     limit, offset = pagination_params(request)
     q = (request.args.get("q") or "").strip().lower()
     all_users = list(db.users.find({"role": "user"}).sort("id", ASCENDING))
-    admins = [
-        {"id": a["id"], "username": a["username"], "name": a["name"], "role": a["role"]}
-        for a in db.users.find({"role": {"$regex": "^admin_"}}).sort("id", ASCENDING)
-    ]
     if q:
         all_users = [
             u
@@ -319,11 +290,10 @@ def list_users():
                 "rating": get_rating_summary(db, u["id"]),
             }
         )
-    return jsonify({"items": items, "total": len(all_users), "admins": admins})
+    return jsonify({"items": items, "total": len(all_users)})
 
 
 @bp.get("/users/<int:user_id>/warnings")
-@require_permission("view_user_warnings")
 def user_warnings(user_id: int):
     db = g.db
     target = db.users.find_one({"id": user_id})
@@ -346,7 +316,6 @@ def user_warnings(user_id: int):
 
 
 @bp.get("/users/<int:user_id>/ratings")
-@require_permission("view_user_ratings")
 def user_ratings(user_id: int):
     db = g.db
     target = db.users.find_one({"id": user_id})
@@ -369,7 +338,6 @@ def user_ratings(user_id: int):
 
 
 @bp.get("/audit-log")
-@require_permission("owner_only")
 def list_audit_log():
     db = g.db
     limit, offset = pagination_params(request)
@@ -399,7 +367,6 @@ def list_audit_log():
 
 
 @bp.post("/users/<int:user_id>/warn")
-@require_permission("warn_user")
 def warn_user(user_id: int):
     db = g.db
     me = g.current_user
@@ -445,7 +412,6 @@ def warn_user(user_id: int):
 
 
 @bp.post("/users/<int:user_id>/ban")
-@require_permission("ban_user")
 def ban_user(user_id: int):
     db = g.db
     me = g.current_user
@@ -458,7 +424,6 @@ def ban_user(user_id: int):
 
 
 @bp.post("/users/<int:user_id>/restore")
-@require_permission("restore_user")
 def restore_user(user_id: int):
     db = g.db
     me = g.current_user
@@ -471,7 +436,6 @@ def restore_user(user_id: int):
 
 
 @bp.delete("/users/<int:user_id>")
-@require_permission("owner_only")
 def remove_user(user_id: int):
     db = g.db
     me = g.current_user
@@ -484,7 +448,6 @@ def remove_user(user_id: int):
 
 
 @bp.delete("/groups/<int:group_id>")
-@require_permission("owner_only")
 def delete_group(group_id: int):
     db = g.db
     me = g.current_user
