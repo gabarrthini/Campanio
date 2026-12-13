@@ -4,23 +4,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Campanio – Your College Network</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   </head>
   <body>
     <div id="auth"></div>
     <div id="app" hidden>
       <header class="topbar">
-        <div class="brand">
-          <div class="logo" aria-hidden="true">C</div>
-          <span>Campanio</span>
+        <div class="row" style="gap:10px">
+          <button type="button" class="b s sm-btn mobile-only" data-a="toggleNav" aria-label="Open navigation menu" id="menuBtn">☰</button>
+          <a href="#/home" class="brand" style="text-decoration:none;color:inherit">
+            <div class="logo" aria-hidden="true">C</div>
+            <span>Campanio</span>
+          </a>
         </div>
-        <div class="row">
-          <button type="button" class="b s sm-btn" data-a="theme" aria-label="Toggle theme" id="themeBtn">🌓</button>
-          <button type="button" class="b s sm-btn" data-a="notifDrop" aria-label="Notifications" id="notifBell">🔔</button>
-          <span id="who" class="sm mut"></span>
-          <button type="button" class="b s" data-a="out">Log out</button>
+        <div class="row topbar-actions">
+          <button type="button" class="b s sm-btn icon-btn" data-a="theme" aria-label="Toggle theme" id="themeBtn" title="Switch theme">🌓</button>
+          <button type="button" class="b s sm-btn icon-btn" data-a="notifDrop" aria-label="Notifications" id="notifBell" title="Notifications">🔔</button>
+          <span id="who" class="sm mut who-pill"></span>
+          <button type="button" class="b s sm-btn" data-a="out">Log out</button>
         </div>
       </header>
       <div id="notifDropdown" class="notif-drop" hidden role="region" aria-label="Recent notifications"></div>
+      <div id="navBackdrop" class="nav-backdrop" hidden data-a="closeNav"></div>
       <div class="shell">
         <nav id="nav" aria-label="Primary navigation"></nav>
         <main id="view" tabindex="-1"></main>

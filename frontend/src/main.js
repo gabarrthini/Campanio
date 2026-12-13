@@ -5,6 +5,7 @@ import './styles/pages.css';
 
 import { esc, toIntId } from './lib/escape.js';
 import { formatDate } from './lib/format.js';
+import { icons } from './lib/icons.js';
 import { isAdmin } from './lib/rbac.js';
 import { passwordChecks, passwordMeterHtml, unsafeHint } from './lib/safety.js';
 import { api, setUnauthorizedHandler } from './services/api.js';
@@ -44,35 +45,40 @@ function showAuth(step = 0) {
   $('auth').innerHTML = renderAuth(step);
 }
 
+function closeMobileNav() {
+  const nav = $('nav');
+  const bd = $('navBackdrop');
+  if (nav) nav.classList.remove('open');
+  if (bd) bd.hidden = true;
+}
+
 function renderNav() {
   const me = store.me;
   if (!me) return;
   const unread = me.unread_notifications || 0;
-  const T = adm()
-    ? [
-        ['admin', 'Admin' + (store.adminPending ? ` (${store.adminPending})` : '')],
-        ['groups', 'Groups'],
-        ['notifs', 'Notifications' + (unread ? ` (${unread})` : '')],
-        ['set', 'Settings'],
-      ]
-    : [
-        ['home', 'Home'],
-        ['people', 'People'],
-        ['groups', 'Groups'],
-        ['msgs', 'Messages'],
-        ['circles', 'Goal Circles'],
-        ['teach', 'Teach Me'],
-        ['subs', 'Subscriptions'],
-        ['me', 'My Profile'],
-        ['notifs', ' Notifications' + (unread ? ` (${unread})` : '')],
-        ['set', 'Settings'],
-      ];
+  const T = [
+    ['home', 'Home'],
+    ['people', 'People'],
+    ['groups', 'Groups'],
+    ['msgs', 'Messages'],
+    ['circles', 'Goal Circles'],
+    ['teach', 'Teach Me'],
+    ['subs', 'Subscriptions'],
+    ['me', 'My Profile'],
+    ['notifs', 'Notifications' + (unread ? ` (${unread})` : '')],
+    ['set', 'Settings'],
+  ];
+  if (adm()) T.push(['admin', 'Admin' + (store.adminPending ? ` (${store.adminPending})` : '')]);
   $('nav').innerHTML = T.map(
     ([k, label]) =>
-      `<button type="button" class="${store.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${label}</button>`
+      `<button type="button" class="${store.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${icons[k] || ''}<span>${label}</span></button>`
   ).join('');
+  const menuBtn = $('menuBtn');
+  if (menuBtn) menuBtn.innerHTML = icons.menu;
+  const themeBtn = $('themeBtn');
+  if (themeBtn) themeBtn.innerHTML = icons.theme;
   const bell = $('notifBell');
-  if (bell) bell.textContent = unread ? `🔔 ${unread}` : '🔔';
+  if (bell) bell.innerHTML = `${icons.notifs}${unread ? `<span>${unread}</span>` : ''}`;
 }
 
 function parseHash() {
@@ -222,7 +228,20 @@ const actions = {
     return 1;
   },
   tab(el, v) {
+    closeMobileNav();
     location.hash = `#/${v}`;
+    return 1;
+  },
+  toggleNav() {
+    const nav = $('nav');
+    const bd = $('navBackdrop');
+    if (!nav) return 1;
+    const isOpen = nav.classList.toggle('open');
+    if (bd) bd.hidden = !isOpen;
+    return 1;
+  },
+  closeNav() {
+    closeMobileNav();
     return 1;
   },
   theme() {
@@ -915,6 +934,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if ($('modal').classList.contains('on')) closeModal();
     if ($('notifDropdown') && !$('notifDropdown').hidden) $('notifDropdown').hidden = true;
+    closeMobileNav();
   }
   if (e.key === 'Enter' && !$('auth').hidden && e.target.tagName === 'INPUT') {
     const b = $('auth').querySelector(e.target.dataset.go || 'button.b');

@@ -32,7 +32,7 @@ export async function renderAdmin() {
   const logs = auditData.items || [];
 
   const stBox = (n, l, h) =>
-    `<div class="card" style="margin:0;${h ? 'border-color:var(--p)' : ''}"><h3 style="font-size:26px">${n}</h3><div class="mut sm">${l}</div></div>`;
+    `<div class="card stat-card" style="${h ? 'border-color:var(--p)' : ''}"><h3>${n}</h3><div class="mut sm">${l}</div></div>`;
 
   return `<div class="grid" style="margin-bottom:14px">
       ${stBox(s.students, 'Students')}

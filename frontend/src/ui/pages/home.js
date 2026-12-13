@@ -25,14 +25,25 @@ export async function renderHome() {
   const recs = (f.recommended || []).filter((x) => !store.dismissedRecs.has(x.id));
 
   return `<div class="hero">
-      <h1>Welcome, ${esc(me.name.split(' ')[0])} 👋</h1>
-      <div class="mut">Campanio connects students of our college by interests, goals and learning style.</div>
+      <div class="row sp">
+        <div>
+          <h1>Welcome, ${esc(me.name.split(' ')[0])} 👋</h1>
+          <div class="mut">Campanio connects students, faculty, and campus groups by shared goals and interests.</div>
+        </div>
+        ${tag(me.role === 'admin' || me.role?.startsWith('admin_') ? 'Admin' : `${me.dept || 'Student'}${me.year ? ` · Year ${me.year}` : ''}`, 'g')}
+      </div>
+      <div class="row" style="margin-top:14px">
+        <a href="#/people" class="b sm-btn">Find People</a>
+        <a href="#/groups" class="b s sm-btn">Explore Groups</a>
+        <a href="#/circles" class="b s sm-btn">Goal Circles</a>
+        <a href="#/subs" class="b s sm-btn">Share Work</a>
+      </div>
     </div>
     ${me.warning_count ? `<div class="card" style="border-color:var(--red)">⚠ You have ${me.warning_count} warning(s) from the admin. At 3 warnings your account is suspended. Please follow the community rules.</div>` : ''}
-    <div class="grid">
-      <div class="card"><h3>${f.stats.connections}</h3><div class="mut">Connections</div></div>
-      <div class="card"><h3>${f.stats.groups}</h3><div class="mut">Groups joined</div></div>
-      <div class="card"><h3>${f.stats.pending_requests}</h3><div class="mut">Pending requests</div></div>
+    <div class="grid" style="margin-bottom:16px">
+      <div class="card stat-card"><h3>${f.stats.connections}</h3><div class="mut sm">Connections</div></div>
+      <div class="card stat-card"><h3>${f.stats.groups}</h3><div class="mut sm">Groups joined</div></div>
+      <div class="card stat-card"><h3>${f.stats.pending_requests}</h3><div class="mut sm">Pending requests</div></div>
     </div>
     ${
       f.rate_suggestions && f.rate_suggestions.length
