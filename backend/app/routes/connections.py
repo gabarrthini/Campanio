@@ -9,7 +9,7 @@ from ..helpers import (
     next_rate_timestamp,
     pagination_params,
 )
-from ..security import display_name
+from ..security import display_name, is_admin_role
 
 bp = Blueprint("connections", __name__, url_prefix="/api")
 
@@ -22,7 +22,7 @@ def send_request(user_id: int):
     if user_id == me_id:
         return jsonify({"error": "Cannot connect to yourself."}), 400
     target = db.users.find_one({"id": user_id})
-    if not target or target.get("banned") or target.get("role") == "admin":
+    if not target or target.get("banned") or is_admin_role(target.get("role")):
         return jsonify({"error": "User not found."}), 404
     if is_blocked(db, me_id, user_id):
         return jsonify({"error": "Cannot connect with this user."}), 403
@@ -129,7 +129,7 @@ def list_requests():
             {
                 "id": u["id"],
                 "username": u["username"],
-                "name": display_name(u, me_id, False, me.get("role") == "admin"),
+                "name": display_name(u, me_id, False, is_admin_role(me.get("role"))),
                 "dept": u.get("dept", ""),
             }
         )

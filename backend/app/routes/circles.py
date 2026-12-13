@@ -13,7 +13,7 @@ from ..helpers import (
 )
 from ..matching import compute_match
 from ..schemas import CircleProgressSchema, CreateCircleSchema, CreateHighlightSchema, PostBodySchema
-from ..security import display_name, sanitize_text, unsafe
+from ..security import display_name, is_admin_role, sanitize_text, unsafe
 
 bp = Blueprint("circles", __name__, url_prefix="/api")
 
@@ -110,7 +110,7 @@ def list_circle_posts(circle_id: int):
     limit, offset = pagination_params(request)
     blocked = get_blocked_ids(db, me_id)
     connected = get_connected_ids(db, me_id)
-    is_admin = me.get("role") == "admin"
+    is_admin = is_admin_role(me.get("role"))
 
     rows = (
         db.posts.find({"kind": "circle", "parent_id": circle_id})
@@ -203,7 +203,7 @@ def delete_highlight(hl_id: int):
     hl = db.highlights.find_one({"id": hl_id})
     if not hl:
         return jsonify({"error": "Highlight not found."}), 404
-    if hl["author_id"] != me["id"] and me.get("role") != "admin":
+    if hl["author_id"] != me["id"] and not is_admin_role(me.get("role")):
         return jsonify({"error": "Not allowed."}), 403
     db.highlights.delete_one({"id": hl_id})
     return jsonify({"ok": True})
@@ -214,7 +214,7 @@ def get_feed():
     db = g.db
     me = g.current_user
     me_id = me["id"]
-    is_admin = me.get("role") == "admin"
+    is_admin = is_admin_role(me.get("role"))
     blocked = get_blocked_ids(db, me_id)
     connected = get_connected_ids(db, me_id)
 
@@ -281,7 +281,7 @@ def get_feed():
                 break
 
     me_profile = get_user_profile_dict(db, me)
-    candidates = db.users.find({"id": {"$ne": me_id}, "role": {"$ne": "admin"}, "banned": False})
+    candidates = db.users.find({"id": {"$ne": me_id}, "role": "user", "banned": False})
     recs = []
     for u in candidates:
         uid = u["id"]

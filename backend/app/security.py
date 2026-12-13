@@ -113,3 +113,38 @@ def write_audit_log(db, actor_id: int | None, action: str, target: str = "", met
             "at": utcnow(),
         }
     )
+
+
+ADMIN_TIERS = ("owner", "moderator", "publisher")
+ADMIN_ROLES = {f"admin_{t}" for t in ADMIN_TIERS}
+
+PERMISSIONS = {
+    "admin_owner": {"*"},
+    "admin_moderator": {
+        "view_queue",
+        "handle_reports",
+        "decide_group_requests",
+        "warn_user",
+        "ban_user",
+        "restore_user",
+        "view_user_warnings",
+        "view_user_ratings",
+    },
+    "admin_publisher": {
+        "view_queue",
+        "decide_plans",
+        "decide_content",
+        "manage_official_group",
+    },
+}
+
+
+def is_admin_role(role: str | None) -> bool:
+    return bool(role and role.startswith("admin_"))
+
+
+def has_permission(role: str | None, perm: str) -> bool:
+    if not is_admin_role(role):
+        return False
+    allowed = PERMISSIONS.get(role or "", set())
+    return "*" in allowed or perm in allowed

@@ -5,7 +5,7 @@ from pymongo import DESCENDING
 from ..db import next_id
 from ..helpers import get_blocked_ids, get_connected_ids, pagination_params
 from ..schemas import CreateContentSchema, CreatePlanSchema
-from ..security import display_name, is_valid_https_link, sanitize_text, unsafe
+from ..security import display_name, is_admin_role, is_valid_https_link, sanitize_text, unsafe
 
 bp = Blueprint("plans", __name__, url_prefix="/api")
 
@@ -18,7 +18,7 @@ def list_plans():
     limit, offset = pagination_params(request)
     blocked = get_blocked_ids(db, me_id)
     connected = get_connected_ids(db, me_id)
-    is_admin = me.get("role") == "admin"
+    is_admin = is_admin_role(me.get("role"))
 
     my_sub_ids = {s["plan_id"] for s in db.subscriptions.find({"user_id": me_id}, {"plan_id": 1})}
 
@@ -120,7 +120,7 @@ def list_content():
     limit, offset = pagination_params(request)
     blocked = get_blocked_ids(db, me_id)
     connected = get_connected_ids(db, me_id)
-    is_admin = me.get("role") == "admin"
+    is_admin = is_admin_role(me.get("role"))
 
     approved_rows = (
         db.shared_content.find({"status": "ok"})

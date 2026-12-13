@@ -13,7 +13,7 @@ from ..helpers import (
     pagination_params,
 )
 from ..matching import compute_match
-from ..security import display_name
+from ..security import display_name, is_admin_role
 
 bp = Blueprint("people", __name__, url_prefix="/api/people")
 
@@ -31,7 +31,7 @@ def list_people():
     db = g.db
     me = g.current_user
     me_id = me["id"]
-    is_admin = me.get("role") == "admin"
+    is_admin = is_admin_role(me.get("role"))
     limit, offset = pagination_params(request)
 
     q = (request.args.get("q") or "").strip().lower()
@@ -43,7 +43,7 @@ def list_people():
     blocked = get_blocked_ids(db, me_id)
     me_profile = get_user_profile_dict(db, me)
 
-    users = list(db.users.find({"id": {"$ne": me_id}, "role": {"$ne": "admin"}, "banned": False}))
+    users = list(db.users.find({"id": {"$ne": me_id}, "role": "user", "banned": False}))
 
     results = []
     for u in users:
@@ -126,7 +126,7 @@ def get_person(user_id: int):
     db = g.db
     me = g.current_user
     me_id = me["id"]
-    is_admin = me.get("role") == "admin"
+    is_admin = is_admin_role(me.get("role"))
 
     u = db.users.find_one({"id": user_id})
     if not u or (u.get("banned") and not is_admin):

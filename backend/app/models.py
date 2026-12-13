@@ -19,28 +19,6 @@ def default_tags() -> dict:
     }
 
 
-def ensure_admin_user(db, username: str, pw_hash: str) -> None:
-    """Ensure the designated admin account exists with role='admin'."""
-    uname = (username or "").strip().lower()
-    if not uname:
-        return
-    existing = db.users.find_one({"username": uname}, {"_id": 1, "role": 1})
-    if existing:
-        if existing.get("role") != "admin":
-            db.users.update_one({"username": uname}, {"$set": {"role": "admin"}})
-        return
-    user = build_user_doc(
-        db,
-        username=uname,
-        name="College Admin",
-        dept="Administration",
-        role="admin",
-        bio="Official college administrator",
-        pw_hash=pw_hash,
-    )
-    db.users.insert_one(user)
-
-
 def build_user_doc(
     db,
     *,

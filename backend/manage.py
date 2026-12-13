@@ -1,11 +1,14 @@
 import argparse
 import getpass
+import re
 
 from app import create_app
 from app.config import Config
 from app.db import create_mongo_client, ensure_indexes, get_mongo_db, next_id, seed_default_groups
 from app.models import build_user_doc
-from app.security import hash_password, validate_password
+from app.security import ADMIN_TIERS, hash_password, is_admin_role, validate_password
+
+USERNAME_RE = re.compile(r"^[a-z0-9_]{4,20}$")
 
 
 def _db():
@@ -20,34 +23,92 @@ def cmd_init_db() -> None:
     print("MongoDB initialized, indexes ensured, and default groups seeded.")
 
 
-def cmd_create_admin() -> None:
-    username = input("Admin username (4-20 chars [a-z0-9_]): ").strip().lower()
-    name = input("Admin display name: ").strip()
-    pw = getpass.getpass("Admin password: ")
-    pw2 = getpass.getpass("Confirm password: ")
-    if pw != pw2:
-        raise SystemExit("Passwords do not match.")
-    err = validate_password(pw, username, name)
+def create_admin_user(db, username: str, name: str, password: str, tier: str = "owner") -> dict:
+    uname = (username or "").strip().lower()
+    if not USERNAME_RE.match(uname):
+        raise ValueError("Username must be 4-20 chars [a-z0-9_].")
+    t = (tier or "owner").strip().lower()
+    if t not in ADMIN_TIERS:
+        raise ValueError(f"Tier must be one of: {', '.join(ADMIN_TIERS)}.")
+    err = validate_password(password, uname, name)
     if err:
-        raise SystemExit(err)
-
-    db = _db()
+        raise ValueError(err)
     ensure_indexes(db)
-    if db.users.find_one({"username": username}, {"_id": 1}):
-        raise SystemExit("Username already exists.")
+    if db.users.find_one({"username": uname}, {"_id": 1}):
+        raise ValueError("Username already exists.")
     user = build_user_doc(
         db,
-        username=username,
+        username=uname,
         name=name or "College Admin",
         dept="Administration",
         year="",
         level="",
-        role="admin",
+        role=f"admin_{t}",
         bio="Official college account",
-        pw_hash=hash_password(pw),
+        pw_hash=hash_password(password),
     )
     db.users.insert_one(user)
-    print(f"Admin '{username}' created (id={user['id']}).")
+    return user
+
+
+def cmd_create_admin() -> None:
+    username = input("Admin username (4-20 chars [a-z0-9_]): ").strip().lower()
+    if not USERNAME_RE.match(username):
+        raise SystemExit("Username must be 4-20 chars [a-z0-9_].")
+    name = input("Admin display name: ").strip()
+    tier = (input("Admin tier (owner/moderator/publisher) [owner]: ").strip().lower() or "owner")
+    if tier not in ADMIN_TIERS:
+        raise SystemExit(f"Invalid tier '{tier}'. Choose from: {', '.join(ADMIN_TIERS)}.")
+    pw = getpass.getpass("Admin password: ")
+    pw2 = getpass.getpass("Confirm password: ")
+    if pw != pw2:
+        raise SystemExit("Passwords do not match.")
+
+    db = _db()
+    try:
+        user = create_admin_user(db, username, name, pw, tier)
+    except ValueError as exc:
+        raise SystemExit(str(exc))
+    print(f"Admin '{user['username']}' ({user['role']}) created (id={user['id']}).")
+
+
+def migrate_admin_roles(db) -> int:
+    res = db.users.update_many({"role": "admin"}, {"$set": {"role": "admin_owner"}})
+    return int(res.modified_count)
+
+
+def cmd_migrate_admin_roles() -> None:
+    db = _db()
+    count = migrate_admin_roles(db)
+    print(f"Migrated {count} admin account(s) to admin_owner.")
+
+
+def set_admin_role(db, username: str, tier: str) -> dict:
+    uname = (username or "").strip().lower()
+    t = (tier or "").strip().lower()
+    if t not in ADMIN_TIERS:
+        raise ValueError(f"Invalid tier '{t}'. Choose from: {', '.join(ADMIN_TIERS)}.")
+    user = db.users.find_one({"username": uname})
+    if not user:
+        raise ValueError(f"User '{uname}' not found.")
+    current_role = user.get("role", "")
+    if not is_admin_role(current_role) and current_role != "admin":
+        raise ValueError(f"User '{uname}' is not an admin (role='{current_role}').")
+    new_role = f"admin_{t}"
+    if current_role == "admin_owner" and new_role != "admin_owner":
+        if db.users.count_documents({"role": "admin_owner"}) <= 1:
+            raise ValueError("Cannot demote the last remaining admin_owner.")
+    db.users.update_one({"id": user["id"]}, {"$set": {"role": new_role}})
+    return {"id": user["id"], "username": user["username"], "role": new_role}
+
+
+def cmd_set_admin_role(username: str, tier: str) -> None:
+    db = _db()
+    try:
+        res = set_admin_role(db, username, tier)
+    except ValueError as exc:
+        raise SystemExit(str(exc))
+    print(f"id={res['id']} username={res['username']} role={res['role']}")
 
 
 def cmd_seed_demo() -> None:
@@ -112,6 +173,10 @@ def main() -> None:
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init-db", help="Ensure MongoDB indexes and seed default groups")
     sub.add_parser("create-admin", help="Create an admin user interactively")
+    sub.add_parser("migrate-admin-roles", help="Migrate legacy role='admin' users to 'admin_owner'")
+    set_role_p = sub.add_parser("set-admin-role", help="Change an existing admin's tier")
+    set_role_p.add_argument("username", help="Admin username")
+    set_role_p.add_argument("tier", choices=ADMIN_TIERS, help="New tier (owner, moderator, publisher)")
     sub.add_parser("seed-demo", help="Seed demo student profiles")
     sub.add_parser("run", help="Run development server")
 
@@ -120,6 +185,10 @@ def main() -> None:
         cmd_init_db()
     elif args.cmd == "create-admin":
         cmd_create_admin()
+    elif args.cmd == "migrate-admin-roles":
+        cmd_migrate_admin_roles()
+    elif args.cmd == "set-admin-role":
+        cmd_set_admin_role(args.username, args.tier)
     elif args.cmd == "seed-demo":
         cmd_seed_demo()
     elif args.cmd == "run":

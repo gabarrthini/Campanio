@@ -1,7 +1,7 @@
 import math
 import secrets
 from datetime import timedelta
-from flask import Blueprint, current_app, g, jsonify, request, session
+from flask import Blueprint, g, jsonify, request, session
 from pydantic import ValidationError
 
 from ..db import naive_utc, utcnow
@@ -166,13 +166,6 @@ def login():
 
     if user.get("banned"):
         return jsonify({"error": "This account has been suspended by the admin."}), 403
-
-    if data.login_as == "admin":
-        designated_admin = (current_app.config.get("ADMIN_USERNAME") or "").strip().lower()
-        if user.get("role") != "admin" or (designated_admin and user["username"] != designated_admin):
-            return jsonify({"error": "Only the designated administrator account can log in here."}), 403
-    elif data.login_as == "user" and user.get("role") == "admin":
-        return jsonify({"error": "Please use Admin Login for administrator accounts."}), 403
 
     db.users.update_one(
         {"id": user["id"]},

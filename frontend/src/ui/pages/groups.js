@@ -1,4 +1,5 @@
 import { esc } from '../../lib/escape.js';
+import { can, isAdmin } from '../../lib/rbac.js';
 import { api } from '../../services/api.js';
 import { store } from '../../state/store.js';
 import { emptyState } from '../components/card.js';
@@ -6,7 +7,8 @@ import { tag } from '../components/tag.js';
 
 export async function renderGroups() {
   const me = store.me;
-  const adm = me && me.role === 'admin';
+  const canOfficial = can(me, 'manage_official_group');
+  const canCreateGroup = can(me, 'decide_group_requests');
   const list = (await api.getGroups({ limit: 50, offset: 0 })).items || [];
   if (!list.length) return `<div class="card">${emptyState('No groups yet.')}</div>`;
 
@@ -15,11 +17,11 @@ export async function renderGroups() {
   store.activeGroupId = g.id;
 
   const posts = (await api.getGroupPosts(g.id, { limit: 50, offset: 0 })).items || [];
-  const canPost = g.official ? adm : g.is_member;
+  const canPost = g.official ? canOfficial : g.is_member;
 
   return `<div class="row" style="margin-bottom:12px">
     ${list.map((x) => `<button type="button" class="b ${x.id === g.id ? '' : 's'}" data-a="g" data-v="${x.id}">${esc(x.name)}</button>`).join('')}
-    <button type="button" class="b s" data-a="newg">${adm ? '＋ Create group' : '＋ Register a group'}</button>
+    <button type="button" class="b s" data-a="newg">${canCreateGroup ? '＋ Create group' : '＋ Register a group'}</button>
   </div>
   <div class="card">
     <div class="row sp">
@@ -49,7 +51,7 @@ export async function renderGroups() {
       .map(
         (p) => `<div class="msg">
           <div class="row sp">
-            <b>${esc(p.author_name)}${p.author_role === 'admin' ? ' ' + tag('Admin', 'g') : ''}</b>
+            <b>${esc(p.author_name)}${isAdmin({ role: p.author_role }) ? ' ' + tag('Admin', 'g') : ''}</b>
             ${p.author_id !== me.id ? `<button type="button" class="b d" data-a="rep" data-t="post" data-v="${p.id}">⚑ Report</button>` : ''}
           </div>
           <div>${esc(p.body)}</div>

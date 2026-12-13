@@ -13,7 +13,6 @@ export const store = {
   dismissedRecs: new Set(),
   regDraft: {},
   regStep: 0,
-  loginMode: 'user',
   rateDraft: { to: null, stars: 0 },
   theme: localStorage.getItem(THEME_KEY) || 'system',
 };

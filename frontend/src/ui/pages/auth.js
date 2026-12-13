@@ -12,15 +12,10 @@ export function renderAuth(step) {
 
   let body = '';
   if (!store.regStep) {
-    const isAdmin = store.loginMode === 'admin';
-    body = `<div class="row" style="margin:12px 0 6px;gap:8px">
-        <button type="button" class="b ${isAdmin ? 's' : ''}" style="flex:1" data-a="loginMode" data-v="user">Student Login</button>
-        <button type="button" class="b ${isAdmin ? '' : 's'}" style="flex:1" data-a="loginMode" data-v="admin">Admin Login</button>
-      </div>
-      <h1 style="font-size:22px;margin:10px 0 4px">${isAdmin ? 'Admin Portal' : 'Find people who share your goals'}</h1>
-      <p class="mut" style="margin-top:0">${isAdmin ? 'Log in with administrator credentials.' : 'Log in to your private college network.'}</p>
-      <label class="sm" for="i">${isAdmin ? 'Admin ID / username' : 'College ID / username'}</label>
-      <input id="i" autocomplete="username" placeholder="${isAdmin ? 'e.g. Mcet@official' : 'e.g. priya'}" autocapitalize="off">
+    body = `<h1 style="font-size:22px;margin:14px 0 4px">Find people who share your goals</h1>
+      <p class="mut" style="margin-top:0">Log in to your private college network.</p>
+      <label class="sm" for="i">College ID / username</label>
+      <input id="i" autocomplete="username" placeholder="e.g. priya" autocapitalize="off">
       <label class="sm" for="p">Password</label>
       <div style="position:relative">
         <input id="p" type="password" placeholder="Enter password" autocomplete="current-password" style="padding-right:56px">
@@ -28,8 +23,8 @@ export function renderAuth(step) {
       </div>
       <div class="sm" id="caps" style="color:#ffcf6b;min-height:18px"></div>
       <div class="err" id="e" role="alert"></div>
-      <button type="button" class="b" style="width:100%" data-a="login">${isAdmin ? 'Log in as Admin' : 'Log in'}</button>
-      ${isAdmin ? '' : '<p class="sm mut" style="text-align:center">New here? <a href="#/register" data-a="tr">Create an account</a></p>'}
+      <button type="button" class="b" style="width:100%" data-a="login">Log in</button>
+      <p class="sm mut" style="text-align:center">New here? <a href="#/register" data-a="tr">Create an account</a></p>
       <p class="sm mut">🔒 Passwords are salted and hashed. Accounts lock for 5 minutes after 5 wrong tries, and the app auto-locks after 10 minutes idle.</p>`;
   } else if (store.regStep === 1) {
     body = `${dots(1)}<h1 style="font-size:22px;margin:10px 0 4px">Create your account</h1>

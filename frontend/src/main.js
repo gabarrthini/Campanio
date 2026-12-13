@@ -5,6 +5,7 @@ import './styles/pages.css';
 
 import { esc, toIntId } from './lib/escape.js';
 import { formatDate } from './lib/format.js';
+import { can, isAdmin, roleLabel } from './lib/rbac.js';
 import { passwordChecks, passwordMeterHtml, unsafeHint } from './lib/safety.js';
 import { api, setUnauthorizedHandler } from './services/api.js';
 import { applyTheme, cycleTheme, store } from './state/store.js';
@@ -33,7 +34,7 @@ let searchTimer = null;
 applyTheme(store.theme);
 
 function adm() {
-  return Boolean(store.me && store.me.role === 'admin');
+  return isAdmin(store.me);
 }
 
 function showAuth(step = 0) {
@@ -102,7 +103,7 @@ function applyHashToStore() {
 async function renderView() {
   const me = store.me;
   if (!me) return;
-  $('who').textContent = me.name + (adm() ? ' (Admin)' : '');
+  $('who').textContent = me.name + (adm() ? ` (${roleLabel(me.role)})` : '');
   if (adm()) {
     try {
       const s = await api.adminSummary();
@@ -256,11 +257,6 @@ const actions = {
     showAuth(0);
     return 1;
   },
-  loginMode(_el, v) {
-    store.loginMode = v === 'admin' ? 'admin' : 'user';
-    showAuth(0);
-    return 1;
-  },
   tr() {
     showAuth(1);
     return 1;
@@ -291,15 +287,10 @@ const actions = {
       return 1;
     }
     try {
-      const res = await api.login({ username: i, password: p, login_as: store.loginMode });
+      const res = await api.login({ username: i, password: p });
       store.me = res.user;
       $('auth').hidden = true;
       $('app').hidden = false;
-      if (store.me.role === 'admin') {
-        location.hash = '#/admin';
-      } else if (location.hash === '#/admin') {
-        location.hash = '#/home';
-      }
       applyHashToStore();
       if (store.tab === '404') location.hash = '#/home';
       startPolling();
@@ -570,13 +561,14 @@ const actions = {
     return 1;
   },
   newg() {
+    const canCreate = can(store.me, 'decide_group_requests');
     openModal(
-      `<h2>${adm() ? 'Create a group' : 'Register a group'}</h2>
+      `<h2>${canCreate ? 'Create a group' : 'Register a group'}</h2>
       <input id="gn" maxlength="60" placeholder="Name">
       <input id="gd" maxlength="200" placeholder="Description">
       <div class="err" id="gerr" role="alert"></div>
-      ${adm() ? '<label class="sm"><input type="checkbox" id="go">Official (only admins can post)</label>' : '<input id="gw" maxlength="200" placeholder="Why should this group exist?">'}
-      <button type="button" class="b" data-a="mkg">${adm() ? 'Create' : 'Submit for approval'}</button>`
+      ${canCreate ? '<label class="sm"><input type="checkbox" id="go">Official (only admins can post)</label>' : '<input id="gw" maxlength="200" placeholder="Why should this group exist?">'}
+      <button type="button" class="b" data-a="mkg">${canCreate ? 'Create' : 'Submit for approval'}</button>`
     );
     return 1;
   },
@@ -584,7 +576,7 @@ const actions = {
     const n = $('gn').value.trim();
     const d = $('gd').value.trim();
     try {
-      if (adm()) {
+      if (can(store.me, 'decide_group_requests')) {
         const res = await api.createGroup({ name: n, description: d, official: $('go').checked });
         store.activeGroupId = res.id;
       } else {
