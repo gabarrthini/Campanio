@@ -21,6 +21,7 @@ class RegisterSchema(BaseModel):
 class LoginSchema(BaseModel):
     username: str = Field(min_length=1, max_length=40)
     password: str = Field(min_length=1, max_length=128)
+    login_as: Literal["user", "admin"] | None = None
 
     @field_validator("username", mode="before")
     @classmethod

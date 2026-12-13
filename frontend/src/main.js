@@ -111,6 +111,10 @@ async function renderView() {
       // ignore
     }
   }
+  if (store.tab === 'admin' && !adm()) {
+    store.tab = 'home';
+    location.hash = '#/home';
+  }
   renderNav();
   const viewEl = $('view');
   viewEl.innerHTML = skeletonCards(2);
@@ -157,7 +161,11 @@ function startPolling() {
     try {
       const n = await api.getNotifications({ limit: 1, offset: 0 });
       store.me.unread_notifications = n.unread || 0;
-      renderNav();
+      if (store.tab === 'admin' && !adm()) {
+    store.tab = 'home';
+    location.hash = '#/home';
+  }
+  renderNav();
       if (store.tab === 'msgs' && store.activeChatId) {
         await renderView();
       }
@@ -248,6 +256,11 @@ const actions = {
     showAuth(0);
     return 1;
   },
+  loginMode(_el, v) {
+    store.loginMode = v === 'admin' ? 'admin' : 'user';
+    showAuth(0);
+    return 1;
+  },
   tr() {
     showAuth(1);
     return 1;
@@ -278,10 +291,15 @@ const actions = {
       return 1;
     }
     try {
-      const res = await api.login({ username: i, password: p });
+      const res = await api.login({ username: i, password: p, login_as: store.loginMode });
       store.me = res.user;
       $('auth').hidden = true;
       $('app').hidden = false;
+      if (store.me.role === 'admin') {
+        location.hash = '#/admin';
+      } else if (location.hash === '#/admin') {
+        location.hash = '#/home';
+      }
       applyHashToStore();
       if (store.tab === '404') location.hash = '#/home';
       startPolling();

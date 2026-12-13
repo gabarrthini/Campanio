@@ -36,6 +36,13 @@ def create_app(test_config: dict | None = None) -> Flask:
     ensure_indexes(mongo_db)
     if not app.config.get("TESTING"):
         seed_default_groups(mongo_db)
+        from .models import ensure_admin_user
+        from .security import hash_password
+
+        admin_user = app.config.get("ADMIN_USERNAME")
+        admin_pass = app.config.get("ADMIN_PASSWORD")
+        if admin_user and admin_pass:
+            ensure_admin_user(mongo_db, admin_user, hash_password(admin_pass))
 
     app.extensions["mongo_client"] = mongo_client
     app.extensions["mongo_db"] = mongo_db

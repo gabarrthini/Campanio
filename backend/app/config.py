@@ -17,4 +17,6 @@ class Config:
     SESSION_COOKIE_SAMESITE = os.environ.get("SESSION_COOKIE_SAMESITE", "None" if IS_PROD else "Lax")
     SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "true" if IS_PROD else "false").lower() == "true"
     PERMANENT_SESSION_LIFETIME = 600  # 10 minutes idle timeout
+    ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "Mcet@official").strip().lower()
+    ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Companio@mcet")
     TESTING = False
