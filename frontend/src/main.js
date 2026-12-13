@@ -5,7 +5,7 @@ import './styles/pages.css';
 
 import { esc, toIntId } from './lib/escape.js';
 import { formatDate } from './lib/format.js';
-import { icons } from './lib/icons.js';
+import { icons, illustrations } from './lib/icons.js';
 import { isAdmin } from './lib/rbac.js';
 import { passwordChecks, passwordMeterHtml, unsafeHint } from './lib/safety.js';
 import { api, setUnauthorizedHandler } from './services/api.js';
@@ -69,10 +69,11 @@ function renderNav() {
     ['set', 'Settings'],
   ];
   if (adm()) T.push(['admin', 'Admin' + (store.adminPending ? ` (${store.adminPending})` : '')]);
-  $('nav').innerHTML = T.map(
-    ([k, label]) =>
-      `<button type="button" class="${store.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${icons[k] || ''}<span>${label}</span></button>`
-  ).join('');
+  $('nav').innerHTML =
+    T.map(
+      ([k, label]) =>
+        `<button type="button" class="${store.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${icons[k] || ''}<span>${label}</span></button>`
+    ).join('') + `<div class="nav-campus">${illustrations.campus}</div>`;
   const menuBtn = $('menuBtn');
   if (menuBtn) menuBtn.innerHTML = icons.menu;
   const themeBtn = $('themeBtn');

@@ -14,7 +14,7 @@ export const store = {
   regDraft: {},
   regStep: 0,
   rateDraft: { to: null, stars: 0 },
-  theme: localStorage.getItem(THEME_KEY) || 'system',
+  theme: localStorage.getItem(THEME_KEY) || 'light',
 };
 
 export function applyTheme(theme) {

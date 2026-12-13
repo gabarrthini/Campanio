@@ -73,13 +73,19 @@
   flex-direction: column;
   gap: 4px;
   padding: 18px 12px;
-  background: var(--card);
+  background: color-mix(in srgb, var(--pale) 52%, var(--card));
   border-right: 1px solid var(--line);
   box-shadow: var(--shadow-lg);
   transform: translateX(-105%);
   transition: transform var(--t-fast);
   overflow-y: auto;
   z-index: 30;
+}
+
+.nav-campus {
+  margin-top: auto;
+  padding-top: 14px;
+  opacity: 0.92;
 }
 
 #nav.open {
@@ -96,9 +102,9 @@
   padding: 9px 12px;
   border-radius: var(--r-sm);
   white-space: nowrap;
-  color: var(--mut);
+  color: var(--ink);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 13.5px;
   text-align: left;
   width: 100%;
   transition: background var(--t-fast), color var(--t-fast);
@@ -112,6 +118,18 @@
 #nav button.on {
   background: var(--p);
   color: #ffffff;
+}
+
+.sub-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.b.full {
+  width: 100%;
 }
 
 main#view {

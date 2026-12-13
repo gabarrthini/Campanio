@@ -15,4 +15,34 @@ export const icons = {
   admin: svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'),
   menu: svg('<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>'),
   theme: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'),
+  share: svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>'),
+};
+
+export const illustrations = {
+  gift: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    <rect x="6" y="6" width="52" height="52" rx="16" fill="var(--pale)"/>
+    <rect x="18" y="28" width="28" height="20" rx="4" fill="var(--card)" stroke="var(--p)" stroke-width="2"/>
+    <rect x="15" y="22" width="34" height="7" rx="3" fill="var(--p)"/>
+    <line x1="32" y1="22" x2="32" y2="48" stroke="var(--p)" stroke-width="2"/>
+    <path d="M32 22c-3.5 0-6.5-2.2-6.5-4.8S28 13 30.5 15.5L32 17l1.5-1.5C36 13 38.5 14.6 38.5 17.2S35.5 22 32 22z" fill="var(--pale)" stroke="var(--p)" stroke-width="2"/>
+  </svg>`,
+  work: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    <rect x="6" y="6" width="52" height="52" rx="16" fill="var(--pale)"/>
+    <path d="M22 16h14l10 10v22a3 3 0 0 1-3 3H22a3 3 0 0 1-3-3V19a3 3 0 0 1 3-3z" fill="var(--card)" stroke="var(--p)" stroke-width="2"/>
+    <path d="M36 16v10h10" stroke="var(--p)" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="25" y1="33" x2="39" y2="33" stroke="var(--p)" stroke-width="2" stroke-linecap="round"/>
+    <line x1="25" y1="40" x2="35" y2="40" stroke="var(--p)" stroke-width="2" stroke-linecap="round"/>
+  </svg>`,
+  campus: `<svg viewBox="0 0 200 68" fill="none" aria-hidden="true" style="width:100%;height:auto;display:block">
+    <path d="M10 60h180" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>
+    <rect x="52" y="28" width="96" height="32" rx="4" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+    <path d="M46 28l54-16 54 16H46z" fill="var(--pale)" stroke="var(--p)" stroke-width="1.5" stroke-linejoin="round"/>
+    <rect x="91" y="42" width="18" height="18" rx="3" fill="var(--p)"/>
+    <rect x="64" y="36" width="14" height="12" rx="2" fill="var(--pale)"/>
+    <rect x="122" y="36" width="14" height="12" rx="2" fill="var(--pale)"/>
+    <circle cx="28" cy="44" r="10" fill="var(--pale)" stroke="var(--p)" stroke-width="1.5"/>
+    <line x1="28" y1="48" x2="28" y2="60" stroke="var(--p)" stroke-width="2"/>
+    <circle cx="172" cy="46" r="8" fill="var(--pale)" stroke="var(--p)" stroke-width="1.5"/>
+    <line x1="172" y1="50" x2="172" y2="60" stroke="var(--p)" stroke-width="2"/>
+  </svg>`,
 };
